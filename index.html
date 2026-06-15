@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carousel Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="input-section">
+            <h1>📱 Carousel Generator</h1>
+            <p class="subtitle">Enter a topic to generate a 6-slide carousel</p>
+            
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="topicInput" 
+                    placeholder="e.g., healthy breakfast ideas, space facts, productivity tips..."
+                    maxlength="100"
+                >
+                <button id="generateBtn">Generate</button>
+            </div>
+        </div>
+
+        <div class="carousel-section" id="carouselSection" style="display: none;">
+            <div class="carousel-container">
+                <div class="carousel-viewer">
+                    <div class="slide-counter">
+                        <span id="slideNumber">1</span> / 6
+                    </div>
+                    <div class="slide" id="currentSlide">
+                        <div class="slide-content">
+                            <h2 id="slideTitle"></h2>
+                            <p id="slideBody"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="carousel-controls">
+                    <button id="prevBtn" class="nav-btn">← Previous</button>
+                    <div class="dots-container">
+                        <span class="dot" data-slide="0"></span>
+                        <span class="dot" data-slide="1"></span>
+                        <span class="dot" data-slide="2"></span>
+                        <span class="dot" data-slide="3"></span>
+                        <span class="dot" data-slide="4"></span>
+                        <span class="dot" data-slide="5"></span>
+                    </div>
+                    <button id="nextBtn" class="nav-btn">Next →</button>
+                </div>
+
+                <button id="newCarouselBtn" class="new-btn">Create New Carousel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 let currentSlide = 0;
 let slides = [];
+let topic = '';
 
 const topicInput = document.getElementById('topicInput');
 const generateBtn = document.getElementById('generateBtn');
@@ -13,16 +14,18 @@ const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const dotsContainer = document.querySelector('.dots-container');
 const newCarouselBtn = document.getElementById('newCarouselBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const hiddenSlideContainer = document.getElementById('hiddenSlideContainer');
 
 // Dummy content generator
-function generateCarouselContent(topic) {
+function generateCarouselContent(topicName) {
     const dummyCarousels = {
         'healthy breakfast': [
-            { title: '🥚 Start Your Day Right', content: 'A healthy breakfast gives you energy and improves focus. Skip sugary cereals and aim for protein and fiber.' },
+            { title: '🥣 Start Your Day Right', content: 'A healthy breakfast gives you energy and improves focus. Skip sugary cereals and aim for protein and fiber.' },
             { title: '🍳 Protein Power', content: 'Eggs are a perfect breakfast choice. They\'re loaded with choline for brain health and keep you full for hours.' },
             { title: '🍌 Fruit & Grain Combo', content: 'Combine whole grains with fresh fruit. Oatmeal with berries provides sustained energy and antioxidants.' },
             { title: '🥒 Healthy Fats Matter', content: 'Avocado toast on whole wheat delivers healthy fats, fiber, and micronutrients for a balanced start.' },
-            { title: '🥣 Smoothie Bowls', content: 'Blend yogurt, fruit, and spinach for a nutrient-dense bowl. Top with granola and seeds for crunch.' },
+            { title: '🥝 Smoothie Bowls', content: 'Blend yogurt, fruit, and spinach for a nutrient-dense bowl. Top with granola and seeds for crunch.' },
             { title: '⏰ Timing Tip', content: 'Eat breakfast within 2 hours of waking up. This kickstarts your metabolism and improves mental performance.' }
         ],
         'space facts': [
@@ -52,7 +55,7 @@ function generateCarouselContent(topic) {
     };
 
     // Match topic to carousel, with default
-    const normalizedTopic = topic.toLowerCase();
+    const normalizedTopic = topicName.toLowerCase();
     for (const key in dummyCarousels) {
         if (normalizedTopic.includes(key)) {
             return dummyCarousels[key];
@@ -61,7 +64,7 @@ function generateCarouselContent(topic) {
 
     // Default generic carousel if topic doesn't match
     return [
-        { title: `📝 Slide 1: ${topic}`, content: 'Welcome to your carousel about ' + topic + '. Each slide contains interesting information to explore.' },
+        { title: `📝 Slide 1: ${topicName}`, content: 'Welcome to your carousel about ' + topicName + '. Each slide contains interesting information to explore.' },
         { title: '📝 Slide 2: Key Insights', content: 'Discover important concepts and facts related to your chosen topic. Knowledge is power!' },
         { title: '📝 Slide 3: Deep Dive', content: 'Understanding the details helps you master the subject. Take time to absorb each point.' },
         { title: '📝 Slide 4: Practical Tips', content: 'Apply what you learn. Theory becomes valuable when you put it into practice.' },
@@ -91,7 +94,7 @@ function displaySlide(index) {
 }
 
 function showCarousel() {
-    const topic = topicInput.value.trim();
+    topic = topicInput.value.trim();
     if (!topic) {
         alert('Please enter a topic!');
         return;
@@ -114,6 +117,84 @@ function resetCarousel() {
     topicInput.focus();
 }
 
+async function downloadCarousel() {
+    if (slides.length === 0) {
+        alert('No carousel to download!');
+        return;
+    }
+
+    downloadBtn.classList.add('loading');
+    downloadBtn.textContent = '⏳ Generating images...';
+    downloadBtn.disabled = true;
+
+    try {
+        // Create temporary container for rendering
+        hiddenSlideContainer.innerHTML = '';
+
+        // Render all slides in hidden container
+        slides.forEach((slide, index) => {
+            const slideDiv = document.createElement('div');
+            slideDiv.className = 'hidden-slide';
+            slideDiv.id = `hidden-slide-${index}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'hidden-slide-content';
+            
+            const titleH2 = document.createElement('h2');
+            titleH2.textContent = slide.title;
+            
+            const contentP = document.createElement('p');
+            contentP.textContent = slide.content;
+            
+            contentDiv.appendChild(titleH2);
+            contentDiv.appendChild(contentP);
+            slideDiv.appendChild(contentDiv);
+            
+            hiddenSlideContainer.appendChild(slideDiv);
+        });
+
+        // Convert each slide to PNG and download
+        for (let i = 0; i < slides.length; i++) {
+            const slideElement = document.getElementById(`hidden-slide-${i}`);
+            
+            // Small delay to ensure rendering
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            const canvas = await html2canvas(slideElement, {
+                backgroundColor: null,
+                scale: 2,
+                logging: false,
+                width: 600,
+                height: 350
+            });
+
+            // Download the canvas as PNG
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = `slide-${i + 1}.png`;
+            link.click();
+
+            // Small delay between downloads
+            await new Promise(resolve => setTimeout(resolve, 300));
+        }
+
+        downloadBtn.classList.remove('loading');
+        downloadBtn.textContent = '✅ Download Complete!';
+        downloadBtn.disabled = false;
+
+        // Reset button text after 2 seconds
+        setTimeout(() => {
+            downloadBtn.textContent = '⬇️ Download Carousel';
+        }, 2000);
+    } catch (error) {
+        console.error('Error downloading carousel:', error);
+        alert('Error downloading carousel. Please try again.');
+        downloadBtn.classList.remove('loading');
+        downloadBtn.textContent = '⬇️ Download Carousel';
+        downloadBtn.disabled = false;
+    }
+}
+
 // Event listeners
 generateBtn.addEventListener('click', showCarousel);
 topicInput.addEventListener('keypress', (e) => {
@@ -130,6 +211,7 @@ document.querySelectorAll('.dot').forEach(dot => {
 });
 
 newCarouselBtn.addEventListener('click', resetCarousel);
+downloadBtn.addEventListener('click', downloadCarousel);
 
 // Focus input on load
 topicInput.focus();

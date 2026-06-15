@@ -130,21 +130,53 @@ async function downloadCarousel() {
     try {
         // Create temporary container for rendering
         hiddenSlideContainer.innerHTML = '';
+        hiddenSlideContainer.style.visibility = 'visible';
+        hiddenSlideContainer.style.position = 'fixed';
+        hiddenSlideContainer.style.left = '0';
+        hiddenSlideContainer.style.top = '0';
+        hiddenSlideContainer.style.zIndex = '99999';
+        hiddenSlideContainer.style.width = '600px';
+        hiddenSlideContainer.style.height = 'auto';
+        hiddenSlideContainer.style.backgroundColor = 'transparent';
 
         // Render all slides in hidden container
         slides.forEach((slide, index) => {
             const slideDiv = document.createElement('div');
             slideDiv.className = 'hidden-slide';
             slideDiv.id = `hidden-slide-${index}`;
+            slideDiv.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            slideDiv.style.borderRadius = '12px';
+            slideDiv.style.padding = '40px';
+            slideDiv.style.minHeight = '350px';
+            slideDiv.style.display = 'flex';
+            slideDiv.style.alignItems = 'center';
+            slideDiv.style.justifyContent = 'center';
+            slideDiv.style.color = 'white';
+            slideDiv.style.width = '100%';
+            slideDiv.style.marginBottom = '20px';
+            slideDiv.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif';
             
             const contentDiv = document.createElement('div');
             contentDiv.className = 'hidden-slide-content';
+            contentDiv.style.textAlign = 'center';
+            contentDiv.style.width = '100%';
             
             const titleH2 = document.createElement('h2');
             titleH2.textContent = slide.title;
+            titleH2.style.fontSize = '24px';
+            titleH2.style.marginBottom = '16px';
+            titleH2.style.lineHeight = '1.3';
+            titleH2.style.fontWeight = '600';
+            titleH2.style.color = 'white';
+            titleH2.style.margin = '0 0 16px 0';
             
             const contentP = document.createElement('p');
             contentP.textContent = slide.content;
+            contentP.style.fontSize = '16px';
+            contentP.style.lineHeight = '1.6';
+            contentP.style.color = 'white';
+            contentP.style.margin = '0';
+            contentP.style.opacity = '0.95';
             
             contentDiv.appendChild(titleH2);
             contentDiv.appendChild(contentP);
@@ -157,15 +189,20 @@ async function downloadCarousel() {
         for (let i = 0; i < slides.length; i++) {
             const slideElement = document.getElementById(`hidden-slide-${i}`);
             
-            // Small delay to ensure rendering
-            await new Promise(resolve => setTimeout(resolve, 100));
+            // Ensure element is rendered
+            await new Promise(resolve => setTimeout(resolve, 150));
             
             const canvas = await html2canvas(slideElement, {
-                backgroundColor: null,
+                backgroundColor: '#ffffff',
                 scale: 2,
                 logging: false,
+                useCORS: true,
+                allowTaint: true,
                 width: 600,
-                height: 350
+                height: 350,
+                windowHeight: 350,
+                windowWidth: 600,
+                removeContainer: false
             });
 
             // Download the canvas as PNG
@@ -178,6 +215,12 @@ async function downloadCarousel() {
             await new Promise(resolve => setTimeout(resolve, 300));
         }
 
+        // Hide the container again
+        hiddenSlideContainer.style.visibility = 'hidden';
+        hiddenSlideContainer.style.position = 'fixed';
+        hiddenSlideContainer.style.left = '-9999px';
+        hiddenSlideContainer.style.top = '-9999px';
+
         downloadBtn.classList.remove('loading');
         downloadBtn.textContent = '✅ Download Complete!';
         downloadBtn.disabled = false;
@@ -189,6 +232,10 @@ async function downloadCarousel() {
     } catch (error) {
         console.error('Error downloading carousel:', error);
         alert('Error downloading carousel. Please try again.');
+        hiddenSlideContainer.style.visibility = 'hidden';
+        hiddenSlideContainer.style.position = 'fixed';
+        hiddenSlideContainer.style.left = '-9999px';
+        hiddenSlideContainer.style.top = '-9999px';
         downloadBtn.classList.remove('loading');
         downloadBtn.textContent = '⬇️ Download Carousel';
         downloadBtn.disabled = false;
